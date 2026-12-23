@@ -1,0 +1,161 @@
+/* Builder UI — shares the original ResumeLens purple, panel and typography theme. */
+.builder-layout { max-width: 1200px; }
+.builder-grid { display: grid; grid-template-columns: minmax(0, .78fr) minmax(0, 1.22fr); gap: 24px; align-items: start; }
+#builder-form input, #builder-form textarea { width: 100%; border: 1px solid #cbd0df; border-radius: 10px; padding: 11px 12px; font: inherit; color: inherit; background: white; }
+#builder-form input:focus, #builder-form textarea:focus { outline: 2px solid #7465d2; outline-offset: 2px; }
+.form-hint, .preview-meta, .print-hint { font-size: 13px; color: #59627b; margin: 0; }
+.form-hint { margin-top: -8px; margin-bottom: 20px; }
+.template-picker { margin: 0 0 26px; min-width: 0; padding-top: 16px; }
+.template-picker legend { font-size: 19px; font-weight: 750; padding: 0 8px; color: #20243c; }
+.template-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+.template-card { min-width: 0; position: relative; display: block; cursor: pointer; margin: 0; }
+.template-card > input { position: absolute; top: 10px; right: 10px; z-index: 1; margin: 0; width: 17px; height: 17px; accent-color: #5141bd; cursor: pointer; }
+.template-card-content { display: flex; flex-direction: column; height: 100%; border: 2px solid #e0e3ef; background: white; border-radius: 13px; overflow: hidden; transition: border-color .15s, background-color .15s; }
+.template-card:hover .template-card-content { border-color: #a99be9; }
+.template-card > input:checked + .template-card-content { border-color: #5141bd; background: #f7f5ff; box-shadow: 0 0 0 1px #5141bd16; }
+.template-card > input:focus-visible + .template-card-content { outline: 3px solid #7868da; outline-offset: 3px; }
+.thumbnail { display: grid; place-items: center; background: #f4f5fb; padding: 12px; min-height: 140px; }
+.template-card > input:checked + .template-card-content .thumbnail { background: #ede9ff; }
+.template-info { display: block; padding: 10px 12px; }
+.template-info strong { display: block; font-size: 14px; margin-bottom: 3px; }
+.template-info small { display: block; font-weight: 400; font-size: 12px; line-height: 1.35; }
+
+/* Small, schematic page previews with matching typography, accents and layout. */
+.mini-paper { display: block; width: 84px; height: 118.8px; overflow: hidden; padding: 7px 6px; background: white; color: #182030; border: 1px solid #d5d9e4; box-shadow: 0 3px 8px #20243c1f; font: 5px/1.25 Arial, sans-serif; }
+.mini-header { display: block; padding-bottom: 4px; margin-bottom: 2px; }
+.mini-name, .mini-contact { display: block; white-space: nowrap; }
+.mini-name { font-size: 8px; font-weight: 700; }
+.mini-contact { font-weight: 400; font-size: 4px; color: #4b5563; margin-top: 1px; }
+.mini-side, .mini-main, .mini-section { display: block; }
+.mini-section { padding-top: 4px; }
+.mini-section b { display: block; margin-bottom: 2px; font-size: 4.5px; }
+.mini-section i { display: block; height: 1px; background: #a0a6b0; margin: 2px 0; width: 94%; }
+.mini-section i:last-child { width: 70%; }
+.mini-professional { border-top: 3px solid #263e63; }
+.mini-professional .mini-name, .mini-professional .mini-section b { color: #263e63; }
+.mini-professional .mini-header, .mini-professional .mini-section b { border-bottom: 1px solid #8396b2; }
+.mini-modern { border-top: 3px solid #5141bd; padding-top: 6px; }
+.mini-modern .mini-name, .mini-modern .mini-section b { color: #4936ae; }
+.mini-modern .mini-header { border-bottom: 1px solid #5141bd; }
+.mini-modern .mini-body { display: grid; grid-template-columns: 29px minmax(0, 1fr); gap: 3px; }
+.mini-modern .mini-side { padding: 3px 2px; background: #eeebfc; border-left: 2px solid #c7bdf9; }
+.mini-modern .mini-main { padding-top: 3px; }
+.mini-minimal { font-family: Georgia, serif; }
+.mini-minimal .mini-name { font-weight: 400; font-size: 9px; }
+.mini-minimal .mini-header { text-align: center; border-bottom: 1px solid #c7c7c7; }
+.mini-minimal .mini-section { padding-top: 6px; }
+.mini-minimal .mini-section b { font-weight: 400; }
+.mini-ats { border-top: 1px solid #d5d9e4; color: black; }
+.mini-ats .mini-header { border-bottom: 1px solid black; }
+.mini-ats .mini-section b { text-transform: uppercase; color: black; }
+
+/* Live page. One continuous preview; print CSS paginates it as normal text. */
+.preview-panel { min-width: 0; }
+.preview-toolbar { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.preview-toolbar .section-title { margin-bottom: 5px; }
+#print-resume { flex: 0 0 auto; width: auto; margin: 0; padding: 11px 16px; }
+.print-hint { margin: 10px 0 15px; }
+.resume-paper {
+  --resume-accent: #263e63;
+  --resume-line: #c8d2e1;
+  --resume-text: #202938;
+  color: var(--resume-text);
+  background: white;
+  border: 1px solid #dfe3ef;
+  border-radius: 5px;
+  padding: clamp(22px, 3.5vw, 40px);
+  box-shadow: 0 8px 25px #24245b12;
+  aspect-ratio: 210 / 297;
+  font-family: Arial, Helvetica, sans-serif;
+  font-size: clamp(12px, 1.1vw, 14px);
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+  word-break: normal;
+}
+.resume-header { padding-bottom: 12px; margin-bottom: 14px; }
+.resume-header h2 { font-size: clamp(24px, 3vw, 34px); color: var(--resume-accent); line-height: 1.12; margin: 0; letter-spacing: -.025em; white-space: pre-wrap; overflow-wrap: anywhere; }
+.resume-header p { color: #4b5563; font-size: .94em; }
+.resume-paper section { margin: 0 0 17px; min-width: 0; }
+.resume-paper section:last-child { margin-bottom: 0; }
+.resume-paper h3 { color: var(--resume-accent); font-size: 1.1em; line-height: 1.3; margin: 0 0 6px; }
+.resume-paper p { margin: 0; white-space: pre-wrap; line-height: 1.45; }
+.resume-header p { margin-top: 7px; }
+.resume-body { min-width: 0; }
+.resume-side, .resume-main { min-width: 0; }
+.resume-paper.has-both-columns .resume-main { margin-top: 17px; }
+.resume-paper .preview-placeholder { color: #59627b; font: 13px/1.5 system-ui, sans-serif; padding: 0; margin-top: 16px; }
+
+/* Professional: classic, single-column paper with navy accents. */
+.resume-paper[data-template="professional"] { border-top: 6px solid #263e63; }
+.resume-paper[data-template="professional"] .resume-header { border-bottom: 2px solid #263e63; }
+.resume-paper[data-template="professional"] h3 { border-bottom: 1px solid var(--resume-line); padding-bottom: 4px; }
+
+/* Modern: colored headings, a narrow sidebar for education and skills,
+   and a wider column for projects and experience. Background is optional in print. */
+.resume-paper[data-template="modern"] { --resume-accent: #4936ae; --resume-line: #d9d2fa; border-top: 6px solid #5141bd; }
+.resume-paper[data-template="modern"] .resume-header { border-bottom: 2px solid #5141bd; padding-bottom: 16px; }
+.resume-paper[data-template="modern"] .resume-body { display: grid; grid-template-columns: minmax(0, 1fr); gap: 18px; align-items: start; }
+.resume-paper[data-template="modern"].has-both-columns .resume-body { grid-template-columns: minmax(0, 35fr) minmax(0, 65fr); }
+.resume-paper[data-template="modern"] .resume-side { background: #f0edff; border-left: 3px solid #b5a9f3; padding: 13px 11px; }
+.resume-paper[data-template="modern"] .resume-main { margin-top: 0 !important; padding-top: 12px; }
+.resume-paper[data-template="modern"] h3 { font-weight: 750; }
+
+/* Minimal: understated black-and-white typography with a centered heading. */
+.resume-paper[data-template="minimal"] { --resume-accent: #252525; --resume-text: #333; font-family: Georgia, 'Times New Roman', serif; }
+.resume-paper[data-template="minimal"] .resume-header { border-bottom: 1px solid #d0d0d0; text-align: center; padding-bottom: 15px; margin-bottom: 19px; }
+.resume-paper[data-template="minimal"] .resume-header h2 { font-weight: 400; letter-spacing: -.025em; }
+.resume-paper[data-template="minimal"] h3 { font-size: 1.15em; font-weight: 400; }
+.resume-paper[data-template="minimal"] section { margin-bottom: 21px; }
+.resume-paper[data-template="minimal"] section:last-child { margin-bottom: 0; }
+
+/* ATS-friendly: conventional headings, black text, a single reading order and
+   no tables, icons, sidebars or images. This is a parsing-oriented format,
+   not a guarantee of compatibility with every applicant tracking system. */
+.resume-paper[data-template="ats"] { --resume-accent: #111; --resume-text: #111; font-family: Arial, Helvetica, sans-serif; }
+.resume-paper[data-template="ats"] .resume-header { border-bottom: 1px solid #111; margin-bottom: 11px; padding-bottom: 8px; }
+.resume-paper[data-template="ats"] .resume-header h2 { font-size: clamp(22px, 2.7vw, 30px); letter-spacing: 0; font-weight: 700; }
+.resume-paper[data-template="ats"] h3 { font-size: 1em; font-weight: 700; text-transform: uppercase; }
+.resume-paper[data-template="ats"] .resume-header p { color: #111; }
+.resume-paper[data-template="ats"] section { margin-bottom: 12px; }
+.resume-paper[data-template="ats"] section:last-child { margin-bottom: 0; }
+[hidden] { display: none !important; }
+
+@media screen and (max-width: 900px) {
+  .builder-grid { grid-template-columns: minmax(0, 1fr); }
+  .preview-panel { max-width: 700px; width: 100%; margin-inline: auto; }
+}
+@media screen and (max-width: 600px) {
+  .builder-layout { padding: 22px 14px; }
+  .template-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; }
+  .template-picker { padding: 12px; }
+  .template-info { padding: 9px; }
+  .template-info strong { font-size: 13px; }
+  .thumbnail { min-height: 123px; padding: 7px; }
+  .topbar { flex-wrap: wrap; gap: 10px; padding: 13px 14px; }
+  .nav-link { font-size: 13px; }
+  .resume-paper { padding: 17px; }
+  .resume-paper[data-template="modern"] .resume-body { gap: 10px; }
+  .resume-paper[data-template="modern"] .resume-side { padding: 9px 6px; }
+  .resume-paper[data-template="modern"] .resume-main { padding-top: 8px; }
+  .preview-toolbar { gap: 8px; }
+  #print-resume { font-size: 14px; padding: 10px 12px; }
+}
+
+/* A4 PDF export: only the document is printed, with selectable text. Browser
+   page margins replace the screen-only page padding. Long sections may break. */
+@page { size: A4 portrait; margin: 16mm; }
+@media print {
+  .builder-chrome, .preview-placeholder, noscript { display: none !important; }
+  html, body, .builder-layout, .builder-grid, .preview-panel { display: block; width: auto; max-width: none; min-width: 0; margin: 0; padding: 0; background: white; }
+  .resume-paper { width: 100%; max-width: none; aspect-ratio: auto; min-height: 0; height: auto; border: 0; border-radius: 0; box-shadow: none; padding: 0; margin: 0; font-size: 11pt; line-height: 1.4; overflow: visible; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .resume-paper .resume-header h2 { font-size: 23pt; }
+  .resume-paper[data-template="ats"] .resume-header h2 { font-size: 21pt; }
+  .resume-paper[data-template="professional"], .resume-paper[data-template="modern"] { border-top-width: 3px; padding-top: 10pt; }
+  .resume-paper .resume-header { break-inside: avoid; break-after: avoid; }
+  .resume-paper h3 { break-after: avoid; page-break-after: avoid; }
+  .resume-paper section { break-inside: auto; }
+  .resume-paper p { orphans: 2; widows: 2; }
+  .resume-paper[data-template="modern"] .resume-body { gap: 13pt; }
+  .resume-paper[data-template="modern"] .resume-side { padding: 9pt; }
+  .resume-paper[data-template="modern"] .resume-main { padding-top: 9pt; }
+}

@@ -1,0 +1,22 @@
+{% extends 'roadmap_base.html' %}
+{% block title %}My roadmaps{% endblock %}
+{% block content %}
+<section class="intro history-intro">
+  <div><p class="eyebrow">LEARNING WORKSPACE</p><h1>My roadmaps</h1><p class="muted">Keep track of your saved learning plans.</p></div>
+  <a class="primary-link" href="{{ url_for('roadmaps.new') }}">Create roadmap →</a>
+</section>
+<section class="panel saved-roadmap-list">
+  {% if saved.items %}
+    {% set roadmap_items = saved.items %}{% include 'partials/roadmap_cards.html' %}
+    {% if saved.pages > 1 %}
+      <nav class="pagination" aria-label="Roadmap pages">
+        {% if saved.has_prev %}<a class="nav-link" href="{{ url_for('roadmaps.collection', page=saved.prev_num) }}">← Previous</a>{% endif %}
+        <span>Page {{ saved.page }} of {{ saved.pages }}</span>
+        {% if saved.has_next %}<a class="nav-link" href="{{ url_for('roadmaps.collection', page=saved.next_num) }}">Next →</a>{% endif %}
+      </nav>
+    {% endif %}
+  {% else %}
+    <div class="empty"><h3>No saved roadmaps yet</h3><p>Choose skills or analyze a resume to create your first learning plan.</p><a class="primary-link" href="{{ url_for('roadmaps.new') }}">Build a roadmap</a></div>
+  {% endif %}
+</section>
+{% endblock %}

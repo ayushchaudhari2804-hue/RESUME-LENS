@@ -1,0 +1,87 @@
+{% extends 'roadmap_base.html' %}
+{% block title %}{{ title }}{% endblock %}
+{% block content %}
+<section class="intro history-intro roadmap-intro">
+  <div>
+    <p class="eyebrow">SKILL ROADMAP</p>
+    <h1>{{ title }}</h1>
+    <p class="muted saved-date">{{ level_name }} · {{ hours }} hours/week · {{ weeks }} weeks</p>
+  </div>
+  <div class="roadmap-actions">
+    <a class="primary-link" href="{{ url_for('roadmaps.new', skills=skills) }}">New roadmap →</a>
+    {% if record %}<a class="nav-link" href="{{ url_for('roadmaps.collection') }}">My roadmaps</a>{% endif %}
+  </div>
+</section>
+{% if warning %}<p class="notice error" role="alert">{{ warning }}</p>{% endif %}
+<div class="roadmap-overview">
+  <section class="panel roadmap-progress-panel">
+    <div class="roadmap-progress-head">
+      <h2>Learning progress</h2>
+      <strong id="progress-percent">{{ progress.percent }}%</strong>
+    </div>
+    <progress id="roadmap-progress" max="{{ progress.total or 1 }}" value="{{ progress.done }}" aria-label="Milestones completed"></progress>
+    <p id="progress-count" class="muted" aria-live="polite">{{ progress.done }} of {{ progress.total }} milestones complete</p>
+    <p class="field-hint" id="save-status" role="status">
+      {% if record %}Changes are saved automatically. You can also use Save progress.
+      {% else %}Progress stays on this page only.{% endif %}
+    </p>
+  </section>
+  <section class="panel roadmap-metrics">
+    <div><span class="muted">Study time scheduled</span><strong>{{ plan.total_hours }} h</strong></div>
+    <div><span class="muted">Skill paths scheduled</span><strong>{{ plan.scheduled_skills|length }} / {{ skills|length }}</strong></div>
+    <div><span class="muted">Plan type</span><strong class="plan-mode">{{ 'AI-enhanced' if mode == 'ai' else 'Rule-based' }}</strong></div>
+  </section>
+</div>
+<section class="panel roadmap-skills">
+  <h2>Selected skills</h2>
+  <div class="tags">{% for skill in skills %}<span class="tag missing">{{ skill }}</span>{% endfor %}</div>
+  {% if plan.deferred_skills %}
+    <div class="deferred-note">
+      <strong>Not fully scheduled in this time budget</strong>
+      <div class="tags">{% for skill in plan.deferred_skills %}<span class="tag">{{ skill }}</span>{% endfor %}</div>
+      <p>Some introductory steps may be included. Create a longer plan or select fewer skills to cover the remaining practice and projects.</p>
+    </div>
+  {% endif %}
+  <p class="field-hint">These are estimated exercises and starter projects, not a promise of proficiency or job readiness. Review the suggested resources and practice at your own pace.</p>
+</section>
+<section class="roadmap-timeline" aria-labelledby="timeline-heading">
+  <div class="history-heading"><div><h2 id="timeline-heading">Weekly learning plan</h2><p class="muted">Work through the milestones in order. Mark each one when you can complete it.</p></div></div>
+  <form id="progress-form" data-saved="{{ 'yes' if record else 'no' }}" method="post" {% if record %}action="{{ url_for('roadmaps.update_progress', roadmap_id=record.id) }}"{% endif %}>
+    {% if record %}<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">{% endif %}
+    {% for week in plan.weeks %}
+      <article class="panel week-card">
+        <div class="week-heading">
+          <h3>Week {{ week.week }}</h3>
+          <span class="week-hours">{{ week.hours }} / {{ hours }} h planned</span>
+        </div>
+        {% if week.tasks %}
+          {% for task in week.tasks %}
+            <div class="milestone {% if task.id in completed %}complete{% endif %}">
+              <label class="milestone-label" for="{{ task.id }}">
+                <input id="{{ task.id }}" type="checkbox" name="completed" value="{{ task.id }}" {% if task.id in completed %}checked{% endif %}>
+                <span>
+                  <span class="milestone-type">{{ task.kind }} · {{ task.skill }} · {{ task.hours }} h</span>
+                  <strong>{{ task.title }}</strong>
+                </span>
+              </label>
+              <div class="milestone-body">
+                <p>{{ task.detail }}</p>
+                {% if task.resource %}
+                  <a class="resource-link" href="{{ task.resource.url }}" target="_blank" rel="noopener noreferrer">{{ task.resource.name }} ↗</a>
+                {% endif %}
+                {% if task.ai_tip %}<p class="ai-tip"><strong>Personalized tip:</strong> {{ task.ai_tip }}</p>{% endif %}
+              </div>
+            </div>
+          {% endfor %}
+        {% else %}
+          <p class="muted review-note">Review previous exercises, polish your mini-projects or use the available time for additional practice. No new required milestones this week.</p>
+        {% endif %}
+      </article>
+    {% endfor %}
+    {% if record %}<button id="save-progress" type="submit">Save progress</button>{% endif %}
+  </form>
+  {% if not record and not current_user.is_authenticated %}
+    <p class="field-hint"><a href="{{ url_for('accounts.login') }}">Log in</a> to make a new roadmap that you can save and revisit.</p>
+  {% endif %}
+</section>
+{% endblock %}

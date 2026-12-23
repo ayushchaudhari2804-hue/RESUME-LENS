@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Dashboard | ResumeLens</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='accounts.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='history.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='roadmap.css') }}">
+  <script defer src="{{ url_for('static', filename='history.js') }}"></script>
+  <script defer src="{{ url_for('static', filename='roadmap.js') }}"></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand"><span class="logo">R</span> ResumeLens</div>
+    <form method="post" action="{{ url_for('accounts.logout') }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <button class="logout-button" type="submit">Log out</button>
+    </form>
+  </header>
+  <main class="layout">
+    <section class="intro history-intro">
+      <div>
+        <p class="eyebrow">PRIVATE DASHBOARD</p>
+        <h1>Welcome, {{ current_user.name }}</h1>
+        <p class="muted saved-date">{{ current_user.email }}</p>
+      </div>
+      <a class="primary-link" href="{{ url_for('home') }}">Analyze new resume →</a>
+    </section>
+
+    {% for category, message in get_flashed_messages(with_categories=true) %}
+      <p class="notice {{ category }}" role="status">{{ message }}</p>
+    {% endfor %}
+
+    <section class="panel history-panel">
+      <div class="history-heading"><div><h2>AI Resume Tailor</h2><p class="muted">{{ optimization_count }} saved optimization {{ 'summary' if optimization_count == 1 else 'summaries' }}</p></div><div class="row-actions"><a class="primary-link" href="{{ url_for('tailor.index') }}">Tailor a resume →</a><a class="nav-link" href="{{ url_for('tailor.history') }}">Optimization history</a></div></div>
+    </section>
+
+    <section class="stats" aria-label="Analysis statistics">
+      <article class="panel stat"><span>Total analyses</span><strong id="total-analyses">{{ total }}</strong><small>Saved reports</small></article>
+      <article class="panel stat"><span>Average score</span><strong id="average-score">{{ ('%g%%'|format(average)) if average is not none else '—' }}</strong><small>Scored reports</small></article>
+      <article class="panel stat"><span>Highest score</span><strong id="highest-score">{{ highest ~ '%' if highest is not none else '—' }}</strong><small>Best keyword match</small></article>
+      <article class="panel stat"><span>Latest score</span><strong id="latest-score">{{ latest ~ '%' if latest is not none else '—' }}</strong><small>Most recent report</small></article>
+    </section>
+
+    <section class="panel history-panel" aria-labelledby="chart-heading">
+      <h2 id="chart-heading">Resume score history</h2>
+      <p class="muted chart-note">Skill match (%) · last {{ chart|length }} of {{ total }} analyses, oldest to newest</p>
+      {% if chart and chart|selectattr('score','ne',none)|list %}
+        <div class="chart-container" tabindex="0" aria-label="Score chart, scroll horizontally if needed">
+          <div class="chart-axis" aria-hidden="true"><span>100%</span><span>50%</span><span>0%</span></div>
+          <ol class="score-chart">
+            {% for item in chart %}
+              <li class="chart-column" title="{{ item.filename }} · {{ item.created_at.strftime('%d %b %Y %H:%M UTC') }} · {{ item.score ~ '%' if item.score is not none else 'No score' }}">
+                <div class="bar-track">
+                  {% if item.score is not none %}
+                    <div class="chart-bar" style="--value: {{ item.score }}%">
+                      <span class="bar-value">{{ item.score }}%</span>
+                    </div>
+                  {% else %}
+                    <span class="bar-na">N/A</span>
+                  {% endif %}
+                </div>
+                <span class="chart-date">{{ item.created_at.strftime('%d %b') }}</span>
+                <span class="sr-only">{{ item.filename }}, {{ item.created_at.strftime('%Y %H:%M UTC') }}</span>
+              </li>
+            {% endfor %}
+          </ol>
+        </div>
+      {% else %}
+        <div class="empty chart-empty"><p>{{ 'No scored reports yet. Analyze a resume against a job description with recognized skills.' if total else 'Your score history will appear after your first analysis.' }}</p></div>
+      {% endif %}
+      <p class="field-hint">Scores are keyword estimates. Compare reports against the same role to measure improvement; different job descriptions may produce different scores.</p>
+    </section>
+
+    <section class="panel history-panel" aria-labelledby="history-heading">
+      <div class="history-heading">
+        <div><h2 id="history-heading">Resume analysis history</h2><p class="muted">Your saved reports, newest first.</p></div>
+      </div>
+      {% if history.items %}
+        <div class="table-scroll" tabindex="0" aria-label="Analysis history table, scroll horizontally if needed">
+          <table class="history-table">
+            <thead><tr><th scope="col">Resume</th><th scope="col">Skill match</th><th scope="col">Analyzed (UTC)</th><th scope="col">Actions</th></tr></thead>
+            <tbody>
+              {% for item in history.items %}
+                <tr>
+                  <td class="filename-cell"><strong>{{ item.filename }}</strong></td>
+                  <td>{% if item.score is not none %}<span class="score-pill">{{ item.score }}%</span>{% else %}<span class="muted">N/A</span>{% endif %}</td>
+                  <td><time datetime="{{ item.created_at.isoformat() }}Z">{{ item.created_at.strftime('%d %b %Y · %H:%M') }}</time></td>
+                  <td>
+                    <div class="row-actions">
+                      <a class="nav-link" href="{{ url_for('accounts.analysis_detail', analysis_id=item.id) }}">View details</a>
+                      <form class="delete-form" method="post" action="{{ url_for('accounts.delete_analysis', analysis_id=item.id) }}">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                        <button class="delete-button" type="submit" aria-label="Delete {{ item.filename }}">Delete</button>
+                      </form>
+                    </div>
+                  </td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+        {% if history.pages > 1 %}
+          <nav class="pagination" aria-label="History pages">
+            {% if history.has_prev %}<a class="nav-link" href="{{ url_for('accounts.dashboard', page=history.prev_num) }}">← Previous</a>{% endif %}
+            <span>Page {{ history.page }} of {{ history.pages }}</span>
+            {% if history.has_next %}<a class="nav-link" href="{{ url_for('accounts.dashboard', page=history.next_num) }}">Next →</a>{% endif %}
+          </nav>
+        {% endif %}
+      {% else %}
+        <div class="empty">
+          <h3>No analyses yet</h3>
+          <p>Analyze a resume or try the sample while signed in to start your history.</p>
+          <a class="primary-link" href="{{ url_for('home') }}">Open analyzer</a>
+        </div>
+      {% endif %}
+    </section>
+
+
+    <section class="panel history-panel saved-roadmap-list" aria-labelledby="roadmap-heading">
+      <div class="history-heading roadmap-list-heading">
+        <div><h2 id="roadmap-heading">My learning roadmaps</h2><p class="muted">{{ roadmap_count }} saved {{ 'roadmap' if roadmap_count == 1 else 'roadmaps' }}</p></div>
+        <div class="roadmap-actions">
+          <a class="primary-link" href="{{ url_for('roadmaps.new') }}">Create roadmap →</a>
+          {% if roadmap_count %}<a class="nav-link" href="{{ url_for('roadmaps.collection') }}">View all</a>{% endif %}
+        </div>
+      </div>
+      {% if recent_roadmaps %}
+        {% set roadmap_items = recent_roadmaps %}{% include 'partials/roadmap_cards.html' %}
+      {% else %}
+        <div class="empty"><h3>No learning plans yet</h3><p>Turn your missing skills into a personal learning roadmap.</p><a class="plain-link" href="{{ url_for('home') }}">Analyze a resume</a> or select skills manually.</div>
+      {% endif %}
+    </section>
+
+    <div class="grid history-panel">
+      <section class="panel">
+        <h2>Resume analyzer</h2>
+        <p>Compare a PDF resume with a job description.</p>
+        <a class="nav-link" href="{{ url_for('home') }}">Open analyzer</a>
+      </section>
+      <section class="panel">
+        <h2>Resume builder</h2>
+        <p>Create a resume with live preview and print it to PDF.</p>
+        <a class="nav-link" href="{{ url_for('builder') }}">Open builder</a>
+      </section>
+    </div>
+    <footer>ResumeLens · Built for learning and career preparation</footer>
+  </main>
+</body>
+</html>

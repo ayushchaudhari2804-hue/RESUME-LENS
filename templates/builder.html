@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Resume Builder | ResumeLens</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='builder.css') }}">
+  <script defer src="{{ url_for('static', filename='builder.js') }}"></script>
+</head>
+<body>
+  <header class="topbar builder-chrome">
+    <div class="brand"><span class="logo">R</span> ResumeLens</div>
+    <a class="nav-link" href="{{ url_for('home') }}">← Resume Analyzer</a>
+  </header>
+  <main class="layout builder-layout">
+    <section class="intro builder-chrome">
+      <p class="eyebrow">CAREER WORKSPACE</p>
+      <h1>Resume builder</h1>
+      <p>Choose a template, fill in your details and export a print-ready resume.</p>
+    </section>
+
+    <fieldset class="panel template-picker builder-chrome">
+      <legend>Choose a template</legend>
+      <div class="template-grid">
+        {% set templates = [
+          ('professional', 'Professional', 'Classic corporate style'),
+          ('modern', 'Modern', 'Contemporary two-column layout'),
+          ('minimal', 'Minimal', 'Clean, understated typography'),
+          ('ats', 'ATS-friendly', 'Plain, single-column format')
+        ] %}
+        {% for key, title, description in templates %}
+          <label class="template-card">
+            <input type="radio" name="resume-template" value="{{ key }}" aria-describedby="description-{{ key }}" {% if loop.first %}checked{% endif %}>
+            <span class="template-card-content">
+              <span class="thumbnail">
+                <span class="mini-paper mini-{{ key }}" aria-hidden="true">
+                  <span class="mini-header">
+                    <span class="mini-name">Alex Morgan</span>
+                    <span class="mini-contact">alex@example.com</span>
+                  </span>
+                  <span class="mini-body">
+                    <span class="mini-side">
+                      <span class="mini-section"><b>Education</b><i></i><i></i></span>
+                      <span class="mini-section"><b>Skills</b><i></i><i></i></span>
+                    </span>
+                    <span class="mini-main">
+                      <span class="mini-section"><b>Projects</b><i></i><i></i><i></i></span>
+                      <span class="mini-section"><b>Experience</b><i></i><i></i><i></i></span>
+                    </span>
+                  </span>
+                </span>
+              </span>
+              <span class="template-info">
+                <strong>{{ title }}</strong>
+                <small id="description-{{ key }}">{{ description }}</small>
+              </span>
+            </span>
+          </label>
+        {% endfor %}
+      </div>
+    </fieldset>
+    <noscript><p class="error">Enable JavaScript to switch templates, update the preview and export your resume.</p></noscript>
+
+    <div class="builder-grid">
+      <section class="panel builder-chrome">
+        <div class="section-title"><span class="step">01</span><h2>Your details</h2></div>
+        <p class="form-hint">Your entries stay in this browser page and are kept when you switch templates.</p>
+        <form id="builder-form" method="post">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <label for="name">Full name</label>
+          <input id="name" name="name" maxlength="100" autocomplete="name" placeholder="Alex Morgan">
+          <label for="email">Email</label>
+          <input id="email" name="email" type="email" maxlength="150" autocomplete="email" placeholder="alex@example.com">
+          <label for="education">Education</label>
+          <textarea id="education" name="education" rows="3" maxlength="2000" placeholder="Degree, college, year"></textarea>
+          <label for="skills">Skills</label>
+          <textarea id="skills" name="skills" rows="2" maxlength="2000" placeholder="Python, SQL, React"></textarea>
+          <label for="projects">Projects</label>
+          <textarea id="projects" name="projects" rows="4" maxlength="4000" placeholder="Project name and what you built"></textarea>
+          <label for="experience">Experience</label>
+          <textarea id="experience" name="experience" rows="4" maxlength="4000" placeholder="Role, organization and contributions"></textarea>
+        </form>
+      </section>
+      <section class="preview-panel">
+        <div class="preview-toolbar builder-chrome">
+          <div>
+            <div class="section-title"><span class="step">02</span><h2>Live preview</h2></div>
+            <p class="preview-meta"><span id="active-template" aria-live="polite">Professional</span> · A4 portrait</p>
+          </div>
+          <button id="print-resume" type="button">Download PDF <span aria-hidden="true">↓</span></button>
+        </div>
+        <p class="print-hint builder-chrome">In the print window, choose Save as PDF, A4, and turn off browser headers and footers.</p>
+        <article id="resume-preview" class="resume-paper" data-template="professional" aria-label="Resume preview">
+          <header class="resume-header">
+            <h2 data-preview="name">Your name</h2>
+            <p data-preview="email" hidden></p>
+          </header>
+          <div class="resume-body">
+            <div class="resume-side" hidden>
+              <section data-section="education" hidden><h3>Education</h3><p data-preview="education"></p></section>
+              <section data-section="skills" hidden><h3>Skills</h3><p data-preview="skills"></p></section>
+            </div>
+            <div class="resume-main" hidden>
+              <section data-section="projects" hidden><h3>Projects</h3><p data-preview="projects"></p></section>
+              <section data-section="experience" hidden><h3>Experience</h3><p data-preview="experience"></p></section>
+            </div>
+          </div>
+          <p class="preview-placeholder builder-chrome">Your sections will appear as you type.</p>
+        </article>
+      </section>
+    </div>
+  </main>
+</body>
+</html>

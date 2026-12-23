@@ -1,0 +1,77 @@
+{% extends 'tailor_base.html' %}
+{% block content %}
+<section class="intro tailor-intro">
+  <div><h1>AI Resume Tailor</h1><p>Match your resume to a target job while retaining your existing document.</p></div>
+  {% if current_user.is_authenticated %}<a class="nav-link" href="{{ url_for('tailor.history') }}">Optimization history</a>{% endif %}
+</section>
+<section class="tailor-start grid">
+  <form id="tailor-form" class="panel" action="{{ url_for('tailor.generate') }}" method="post" enctype="multipart/form-data" data-save="{{ url_for('tailor.save') }}" data-download-pdf="{{ url_for('tailor.download',fmt='pdf') }}" data-download-docx="{{ url_for('tailor.download',fmt='docx') }}" data-preview="{{ url_for('tailor.preview') }}" data-signed-in="{{ 'yes' if current_user.is_authenticated else 'no' }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <h2>Resume and target job</h2>
+    <label for="tailor-file">Upload your resume</label>
+    <div class="upload"><strong>Original document</strong><small>PDF or DOCX · text-based · up to 5 MB</small><input id="tailor-file" type="file" name="resume" accept=".pdf,.docx" required></div>
+    <fieldset class="tailor-kind"><legend>Target information</legend>
+      <label><input type="radio" name="kind" value="description" checked> Job description</label>
+      <label><input type="radio" name="kind" value="title"> Job title</label>
+    </fieldset>
+    <label class="sr-only" for="tailor-job">Job title or description</label>
+    <textarea id="tailor-job" name="job" rows="6" maxlength="6000" placeholder="Paste the job description and required skills…" required></textarea>
+    <label for="extra-keywords">Extra target keywords <small>(optional)</small></label>
+    <textarea name="extra" id="extra-keywords" rows="2" maxlength="1500" placeholder="e.g. REST API, Kubernetes, technical writing"></textarea>
+    {% if ai_configured %}
+    <label class="consent"><input type="checkbox" name="ai" value="yes"><span>Use optional AI personalization<small>Sends the job text and IDs/keyword gains of safe edits to OpenAI, not your resume text. Remove personal data from the job description first.</small></span></label>
+    {% else %}<p class="tailor-note"><strong>Rule-based mode</strong> · No API key required. Optional AI is not configured.</p>{% endif %}
+    <button id="generate-tailor" type="submit">Generate tailored resume →</button>
+    <p id="tailor-status" class="tailor-status" role="status" aria-live="polite"></p>
+    <noscript><p class="error">Enable JavaScript to use the private editing and download workflow.</p></noscript>
+  </form>
+  <aside class="panel">
+    <h2>What stays the same</h2>
+    <ul class="tailor-info">
+      <li><strong>Your original document</strong><p>DOCX edits keep paragraph/run formatting, table structure, colors and package assets. PDF edits use the original page when text can be safely replaced.</p></li>
+      <li><strong>Your actual qualifications</strong><p>Suggested changes expand existing abbreviations and improve wording. Missing experience or skills remain suggestions, never automatic claims.</p></li>
+      <li><strong>Your privacy</strong><p>Your source document and draft text are processed only for the current session. {% if current_user.is_authenticated %}Only scores, target keywords and edit counts are saved to your private history.{% else %}Guest results are not stored. <a href="{{ url_for('accounts.login') }}">Sign in</a> for saved summary history.{% endif %}</p></li>
+    </ul>
+    <p class="tailor-note">PDFs with custom fonts, scanned pages or overlapping text may need a reformatted export. Cross-format conversion may change layout. The separate Resume Builder is unaffected.</p>
+  </aside>
+</section>
+<section id="tailor-results" hidden aria-label="Tailoring results">
+  <div class="tailor-result-heading"><div><h2>Your tailoring results</h2><p id="result-mode" class="muted"></p></div><button class="secondary compact" type="button" id="reset-draft">Restore suggested edits</button></div>
+  <div id="tailor-warnings" class="tailor-warnings" aria-live="polite"></div>
+  <div class="tailor-metrics">
+    <article class="panel metric"><small>Original keyword match</small><strong id="original-score">—</strong><div class="match-track"><div id="before-bar"></div></div></article>
+    <article class="panel metric"><small>Tailored keyword match</small><strong id="tailored-score">—</strong><div class="match-track"><div id="after-bar"></div></div></article>
+    <article class="panel metric"><small>Edited text blocks</small><strong id="edit-count">0</strong><small>Review every change</small></article>
+  </div>
+  <section class="panel keyword-panel">
+    <h2>Keyword comparison</h2>
+    <p class="muted">Literal keyword coverage, not an actual employer ATS score or assessment of your qualifications.</p>
+    <div class="keyword-grid">
+      <div><h3>Added / emphasized</h3><div id="added-keywords" class="tags"></div></div>
+      <div><h3>Already present</h3><div id="present-keywords" class="tags"></div></div>
+      <div><h3>Still missing</h3><div id="missing-keywords" class="tags"></div></div>
+    </div>
+    <p class="field-hint">Add missing skills only if you genuinely have them. Edited wording can raise literal keyword coverage without changing your actual qualifications.</p>
+  </section>
+  <section class="panel compare-panel">
+    <h2>Review and edit</h2><p class="muted">Edit the text below; the preview and keyword score update immediately. Locked text is preserved in original-format export. This is a text preview, not an exact page rendering.</p>
+    <div class="editor-head"><span>Original document text</span><span>Tailored text · editable</span></div>
+    <div id="edit-blocks"></div>
+  </section>
+  <section id="pdf-preview-panel" class="panel compare-panel" hidden>
+    <h2>PDF page preview</h2><p class="muted">Render a page from the original or current edited PDF. A reformatted preview is explicitly labeled.</p>
+    <div class="preview-controls"><label for="preview-page">Page</label><input id="preview-page" type="number" value="1" min="1" max="20"><button class="secondary compact" id="preview-original" type="button">Original page</button><button class="secondary compact" id="preview-edited" type="button">Edited page</button></div>
+    <p id="preview-status" class="muted" role="status"></p>
+    <img id="pdf-image" alt="Rendered PDF page" hidden>
+  </section>
+  <section class="panel export-panel">
+    <h2>Export your tailored resume</h2>
+    <p id="export-note" class="muted"></p>
+    <label class="consent"><input type="checkbox" id="reflow"><span>Allow a reformatted copy if the original layout cannot be preserved<small>Required for PDF-to-DOCX and DOCX-to-PDF conversion. Layout, fonts, images and tables may change or be omitted. Text remains selectable.</small></span></label>
+    <label class="consent"><input type="checkbox" id="reviewed"><span>I have reviewed these edits and confirm they accurately represent my experience.</span></label>
+    <div class="export-buttons"><button type="button" id="download-pdf" disabled>Download PDF</button><button type="button" id="download-docx" disabled>Download DOCX</button>{% if current_user.is_authenticated %}<button type="button" class="secondary" id="save-summary" disabled>Save final summary</button>{% endif %}</div>
+    <p id="export-status" role="status" aria-live="polite"></p>
+    <small>Keep the downloaded copy. Original files and edited resume text are not retained in history. The draft expires after two hours or when the page is closed.</small>
+  </section>
+</section>
+{% endblock %}

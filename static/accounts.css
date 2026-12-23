@@ -1,0 +1,12 @@
+.account-nav { display: flex; align-items: center; justify-content: flex-end; flex-wrap: wrap; gap: 8px; }
+.auth-wrap { max-width: 460px; margin: 36px auto; padding: 0 16px; }
+.auth-card h1 { font-size: clamp(30px, 5vw, 40px); }
+.auth-card input:not([type="hidden"]) { width: 100%; border: 1px solid #cbd0df; border-radius: 10px; padding: 12px; font: inherit; }
+.auth-card input:focus { outline: 2px solid #7465d2; outline-offset: 2px; }
+.auth-card a { color: #4936ae; font-weight: 700; }
+.field-hint { margin: 5px 0; color: #59627b; font-size: 13px; }
+.logout-button { width: auto; margin: 0; padding: 9px 14px; }
+@media (max-width: 560px) {
+  .topbar { flex-wrap: wrap; gap: 12px; }
+  .account-nav { justify-content: flex-start; }
+}

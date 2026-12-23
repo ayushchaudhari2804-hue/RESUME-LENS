@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Saved analysis | ResumeLens</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='accounts.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='history.css') }}">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand"><span class="logo">R</span> ResumeLens</div>
+    <nav class="account-nav">
+      <a class="nav-link" href="{{ url_for('accounts.dashboard') }}">Dashboard</a>
+      <a class="nav-link" href="{{ url_for('builder') }}">Resume Builder</a>
+      <form method="post" action="{{ url_for('accounts.logout') }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <button class="logout-button" type="submit">Log out</button>
+      </form>
+    </nav>
+  </header>
+  <main class="layout">
+    <section class="intro history-intro">
+      <div>
+        <p class="eyebrow">SAVED ANALYSIS</p>
+        <h1>{{ analysis.filename }}</h1>
+        <p class="muted saved-date">Analyzed {{ analysis.created_at.strftime('%d %b %Y · %H:%M UTC') }}</p>
+      </div>
+      <a class="primary-link" href="{{ url_for('home') }}">Analyze another resume →</a>
+    </section>
+    <div class="grid">
+      <section class="panel">
+        <h2>Job description</h2>
+        <p class="saved-job">{{ analysis.job_description }}</p>
+        <p class="muted">The original resume PDF and extracted text are not stored.</p>
+      </section>
+      <section class="panel results">
+        <h2>Analysis report</h2>
+        {% include 'partials/analysis_result.html' %}
+      </section>
+    </div>
+    <footer><a class="plain-link" href="{{ url_for('accounts.dashboard') }}">← Back to analysis history</a></footer>
+  </main>
+</body>
+</html>

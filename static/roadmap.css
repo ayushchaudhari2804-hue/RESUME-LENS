@@ -1,0 +1,87 @@
+/* V7: learning workspace using the existing purple theme. */
+.roadmap-layout { max-width: 1120px; }
+.roadmap-config { display: grid; grid-template-columns: minmax(0, 1.18fr) minmax(0, .82fr); gap: 22px; align-items: start; }
+.config-error { grid-column: 1 / -1; margin: 0; }
+.skill-panel, .preference-panel { min-width: 0; }
+.skill-toolbar { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 20px 0 12px; color: #4936ae; font-weight: 700; }
+.small-button { width: auto; margin: 0; padding: 8px 12px; font-size: 13px; }
+.skill-fieldset { border: 0; padding: 0; margin: 0; min-width: 0; }
+.skill-options { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.skill-option { display: flex; align-items: center; gap: 6px; margin: 0; font-size: 13px; cursor: pointer; }
+.skill-option input { accent-color: #5141bd; margin: 0; width: 17px; height: 17px; flex: 0 0 auto; }
+.skill-option span { overflow-wrap: anywhere; }
+.skill-option { padding: 10px 8px; border: 1px solid #e0e3ef; border-radius: 9px; background: #fff; }
+.skill-option:has(input:checked) { background: #f1edff; border-color: #a89aee; color: #352777; }
+.skill-option:focus-within { outline: 2px solid #7465d2; outline-offset: 2px; }
+.preference-panel input:not([type=checkbox]):not([type=hidden]), .preference-panel select { width: 100%; padding: 11px 12px; border: 1px solid #cbd0df; border-radius: 10px; font: inherit; color: inherit; background: #fff; }
+.preference-panel input:focus, .preference-panel select:focus { outline: 2px solid #7465d2; outline-offset: 2px; }
+.mode-note, .ai-option { background: #f6f4ff; padding: 12px; border-radius: 10px; font-size: 13px; margin: 18px 0 8px; color: #4936ae; }
+.ai-option input { accent-color: #5141bd; }
+.roadmap-intro h1 { overflow-wrap: anywhere; }
+.roadmap-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
+.roadmap-overview { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, .85fr); gap: 18px; margin-bottom: 18px; }
+.roadmap-progress-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 14px; }
+#progress-percent { font-size: 28px; color: #4936ae; font-variant-numeric: tabular-nums; }
+progress { display: block; width: 100%; height: 11px; border: 0; border-radius: 20px; background: #e8e5f6; color: #5141bd; accent-color: #5141bd; overflow: hidden; }
+progress::-webkit-progress-bar { background: #e8e5f6; border-radius: 20px; }
+progress::-webkit-progress-value { background: #5141bd; border-radius: 20px; }
+progress::-moz-progress-bar { background: #5141bd; border-radius: 20px; }
+.roadmap-progress-panel p { margin: 10px 0 0; }
+.roadmap-metrics { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 10px; align-items: center; }
+.roadmap-metrics span { display: block; font-size: 12px; }
+.roadmap-metrics strong { display: block; font-size: 23px; margin-top: 6px; color: #4936ae; overflow-wrap: anywhere; }
+.roadmap-metrics .plan-mode { font-size: 15px; }
+.roadmap-skills { margin-bottom: 25px; }
+.roadmap-skills h2 { margin-bottom: 13px; }
+.deferred-note { padding: 12px 14px; background: #fff5e4; border: 1px solid #eedcbd; border-radius: 10px; margin-top: 15px; color: #75460f; font-size: 14px; }
+.deferred-note .tags { margin-top: 9px; }
+.deferred-note .tag { background: #ffead0; }
+.deferred-note p { margin: 9px 0 0; }
+.week-card { margin: 0 0 15px; }
+.week-heading { display: flex; justify-content: space-between; align-items: center; gap: 10px; border-bottom: 1px solid #e0e3ef; padding-bottom: 12px; }
+.week-heading h3 { margin: 0; font-size: 19px; }
+.week-hours { color: #59627b; font-size: 13px; }
+.milestone { padding: 16px 0; border-bottom: 1px solid #edf0f7; }
+.milestone:last-child { border-bottom: 0; padding-bottom: 0; }
+.milestone-label { display: flex; align-items: flex-start; margin: 0; gap: 12px; cursor: pointer; }
+.milestone-label input { width: 20px; height: 20px; margin: 5px 0 0; flex: 0 0 auto; accent-color: #5141bd; }
+.milestone-label strong { display: block; font-size: 16px; }
+.milestone-type { display: block; color: #59627b; font-size: 12px; font-weight: 650; margin-bottom: 3px; }
+.milestone-body { margin-left: 32px; overflow-wrap: anywhere; }
+.milestone-body p { margin: 6px 0 8px; font-size: 14px; }
+.milestone.complete .milestone-label strong { color: #126344; text-decoration: line-through; }
+.resource-link { font-weight: 650; color: #4936ae; font-size: 14px; }
+.ai-tip { background: #f6f4ff; color: #352777; padding: 10px 12px; border-radius: 10px; }
+.review-note { margin-bottom: 0; }
+#save-progress { max-width: 220px; }
+.saved-roadmap-card { display: grid; grid-template-columns: minmax(0,1fr) minmax(105px, .34fr) auto; gap: 16px; align-items: center; padding: 17px 0; border-bottom: 1px solid #e0e3ef; }
+.saved-roadmap-card:last-of-type { border-bottom: 0; }
+.saved-roadmap-info { min-width: 0; overflow-wrap: anywhere; }
+.saved-roadmap-info h3 { font-size: 16px; margin: 0 0 5px; }
+.saved-roadmap-info h3 a { color: #352777; }
+.saved-roadmap-info p { font-size: 13px; margin: 0 0 9px; }
+.saved-roadmap-info .tag { background: #f1edff; color: #4936ae; font-size: 11px; }
+.saved-roadmap-progress { min-width: 0; }
+.saved-roadmap-progress strong { color: #4936ae; }
+.saved-roadmap-progress progress { margin: 6px 0; }
+.saved-roadmap-progress small { font-size: 11px; }
+.saved-roadmap-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.saved-roadmap-actions .nav-link { white-space: nowrap; font-size: 13px; padding: 9px 11px; }
+.roadmap-list-heading { flex-wrap: wrap; }
+@media screen and (max-width: 800px) {
+  .roadmap-config, .roadmap-overview { grid-template-columns: 1fr; }
+  .saved-roadmap-card { grid-template-columns: minmax(0,1fr) minmax(100px,.45fr); }
+  .saved-roadmap-actions { grid-column: 1 / -1; }
+}
+@media screen and (max-width: 520px) {
+  .skill-options { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  .roadmap-metrics { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  .roadmap-layout { padding: 22px 14px; }
+  .topbar { flex-wrap: wrap; gap: 10px; padding: 13px 14px; }
+  .account-nav { flex-wrap: wrap; justify-content: flex-start; }
+  .account-nav .nav-link { font-size: 12px; }
+  .saved-roadmap-card { grid-template-columns: 1fr; }
+  .saved-roadmap-actions { grid-column: auto; }
+}
+.roadmap-list-heading { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+#generate-roadmap:disabled { opacity: .55; cursor: not-allowed; }

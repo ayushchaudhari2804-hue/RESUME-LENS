@@ -1,0 +1,26 @@
+          {% if result.score is not none %}
+            <div class="score" style="--score: {{ result.score }}%"><div><strong>{{ result.score }}%</strong><small>Skill match</small></div></div>
+            <p class="muted">{{ result.matched | length }} of {{ result.total }} recognized job skills found.</p>
+          {% else %}
+            <p class="muted">No supported skills found in the job description. Try adding technologies such as Python or SQL.</p>
+          {% endif %}
+          <h3>Matched skills</h3>
+          <div class="tags">{% for skill in result.matched %}<span class="tag good">{{ skill }}</span>{% else %}<span class="muted">None found</span>{% endfor %}</div>
+          <h3>Skills not mentioned</h3>
+          <div class="tags">{% for skill in result.missing %}<span class="tag missing">{{ skill }}</span>{% else %}<span class="muted">None found</span>{% endfor %}</div>
+          <p class="muted">This is a keyword estimate. Add skills only when you have relevant experience.</p>
+          {% if result.ai %}<h3>AI feedback</h3><p class="feedback">{{ result.ai }}</p>{% endif %}
+
+          {% if result.missing %}
+            <form method="get" action="{{ url_for('roadmaps.new') }}" class="roadmap-entry">
+              {% if analysis is defined and analysis %}
+                <input type="hidden" name="analysis_id" value="{{ analysis.id }}">
+              {% else %}
+                {% for skill in result.missing %}<input type="hidden" name="skills" value="{{ skill }}">{% endfor %}
+              {% endif %}
+              <button type="submit">Generate learning roadmap →</button>
+              <p class="field-hint">Turn missing skills into a study plan with projects and resources.</p>
+            </form>
+          {% else %}
+            <p class="field-hint"><a href="{{ url_for('roadmaps.new') }}">Choose skills manually</a> to create a roadmap when no gaps were detected.</p>
+          {% endif %}

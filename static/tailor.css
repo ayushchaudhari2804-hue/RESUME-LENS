@@ -1,0 +1,50 @@
+.brand-link {text-decoration:none;color:inherit}
+.tailor-intro {display:flex;gap:18px;justify-content:space-between;align-items:center;flex-wrap:wrap}
+.tailor-start {grid-template-columns:minmax(0,1.25fr) minmax(0,.85fr)}
+.tailor-kind {border:0;padding:0;margin:20px 0 6px;display:flex;flex-wrap:wrap;gap:12px}
+.tailor-kind legend {font-weight:650;margin-bottom:4px}
+.tailor-kind label {display:flex;align-items:center;gap:5px;margin:4px 0;font-size:14px}
+.tailor-info {padding:0;list-style:none;margin:20px 0}
+.tailor-info li {border-bottom:1px solid #edf0f6;padding:12px 0}
+.tailor-info p {font-size:14px;color:#59627b;margin:5px 0 0}
+.tailor-note {background:#f4f1ff;color:#5141a8;padding:12px 14px;border-radius:10px;font-size:13px;line-height:1.5}
+.tailor-status:empty,#export-status:empty,#preview-status:empty {display:none}
+.tailor-status,.tailor-warnings p,#export-status,#preview-status {overflow-wrap:anywhere}
+.tailor-result-heading {display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;margin:28px 0 12px}
+.tailor-result-heading p {margin:5px 0}
+.compact {width:auto;padding:10px 14px;margin:0;font-size:14px}
+.tailor-metrics {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin:14px 0}
+.metric {display:flex;flex-direction:column;gap:9px}
+.metric strong {font-size:clamp(26px,4vw,40px);color:#5141bd}
+.match-track {height:8px;border-radius:99px;background:#e6e2f3;overflow:hidden}
+.match-track div {height:100%;width:0;background:#5141bd;transition:width .15s}
+.keyword-panel,.compare-panel,.export-panel {margin-top:18px}
+.keyword-panel p,.compare-panel p,.export-panel p {font-size:14px}
+.keyword-grid {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+.keyword-grid h3 {margin:10px 0}
+.keyword-grid .tag {overflow-wrap:anywhere;max-width:100%}
+.editor-head,.edit-row {display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px}
+.editor-head {position:sticky;top:0;background:white;z-index:1;border-bottom:1px solid #dce0e9;padding:12px 0;color:#59627b;font-size:13px;font-weight:700}
+.edit-block {border-bottom:1px solid #edf0f6;padding:14px 0}
+.edit-block:last-child {border-bottom:0}
+.edit-location {font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:#59627b;margin-bottom:7px}
+.original-block,.live-block {padding:10px;border-radius:8px;white-space:pre-wrap;overflow-wrap:anywhere;min-height:42px;background:#f7f7fb;line-height:1.5}
+.live-block {background:#f1f6f3;margin-top:6px}
+.live-block mark {background:#d4f1df;color:#105a37;border-radius:3px;padding:0 1px}
+.live-block .changed-words {background:#fff2c4;color:#654809}
+.edit-value {font-size:14px;line-height:1.45;min-height:48px;resize:vertical}
+.edit-value[readonly] {background:#f6f7fa;color:#59627b}
+.edit-meta {font-size:12px;margin-top:5px;color:#59627b;display:flex;justify-content:space-between;gap:8px}
+.edit-meta button {width:auto;background:transparent;color:#5141bd;text-decoration:underline;padding:0;margin:0;font-size:12px}
+.preview-controls,.export-buttons {display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.preview-controls label {margin:0}
+.preview-controls input {width:70px;padding:8px;border:1px solid #cbd0df;border-radius:8px;font:inherit}
+#pdf-image {max-width:100%;height:auto;border:1px solid #dce0e9;margin:14px auto;display:block}
+#pdf-image[hidden],[hidden] {display:none!important}
+.export-buttons button {flex:1 1 150px;width:auto}
+button:disabled {opacity:.55;cursor:not-allowed}
+.tailor-delete {margin:0}
+.tailor-delete button {width:auto}
+.tailor-layout textarea {overflow-wrap:anywhere}
+.tailor-layout :focus-visible {outline:3px solid #aa9cf5;outline-offset:2px}
+@media(max-width:720px){.tailor-start,.tailor-metrics,.keyword-grid{grid-template-columns:1fr}.editor-head{display:none}.edit-row{grid-template-columns:1fr;gap:7px}.original-block:before{content:"ORIGINAL";display:block;color:#59627b;font:700 10px system-ui;margin-bottom:6px}.tailor-intro{align-items:flex-start}.export-buttons button{flex-basis:100%}}

@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ResumeLens</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='accounts.css') }}">
+  <script defer src="{{ url_for('static', filename='script.js') }}"></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand"><span class="logo">R</span> ResumeLens</div>
+    <nav class="account-nav">
+      <a class="nav-link" href="{{ url_for('tailor.index') }}">Resume Tailor</a>
+      <a class="nav-link" href="{{ url_for('builder') }}">Resume Builder</a>
+      <a class="nav-link" href="{{ url_for('roadmaps.new') }}">Skill Roadmap</a>
+      {% if current_user.is_authenticated %}
+        <a class="nav-link" href="{{ url_for('accounts.dashboard') }}">Dashboard</a>
+      {% else %}
+        <a class="nav-link" href="{{ url_for('accounts.login') }}">Log in</a>
+        <a class="nav-link" href="{{ url_for('accounts.signup') }}">Sign up</a>
+      {% endif %}
+    </nav>
+  </header>
+  <main class="layout">
+    <section class="intro">
+      <p class="eyebrow">CAREER WORKSPACE</p>
+      <h1>Resume analyzer</h1>
+      <p>Compare your resume with a job description and find skills to highlight.</p>
+    </section>
+    <div class="grid">
+      <section class="panel">
+        <div class="section-title"><span class="step">01</span><h2>Resume details</h2></div>
+        <form method="post" action="{{ url_for('home') }}" enctype="multipart/form-data">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <label for="resume">Resume PDF</label>
+          <div class="upload">
+            <span class="upload-icon">↑</span>
+            <strong>Choose your resume</strong>
+            <span id="filename">Text-based PDF · up to 5 MB</span>
+            <input id="resume" name="resume" type="file" accept=".pdf">
+          </div>
+          <label for="job">Job description</label>
+          <textarea id="job" name="job" maxlength="6000" rows="7" placeholder="Paste the role and required skills here…">{{ job }}</textarea>
+          <label class="consent"><input type="checkbox" name="ai" value="yes"> <span>Request AI feedback<small>Sends document text to OpenAI when configured. Remove personal details first.</small></span></label>
+          {% if current_user.is_authenticated %}
+            <p class="field-hint">Your results, filename, job description and requested AI feedback are saved to your private dashboard. Your PDF and extracted resume text are not stored.</p>
+          {% else %}
+            <p class="field-hint">Guest analyses are not saved. <a href="{{ url_for('accounts.login') }}">Log in</a> to keep your history.</p>
+          {% endif %}
+          {% if error %}<p class="error" role="alert">{{ error }}</p>{% endif %}
+          <button type="submit" name="analyze" value="yes">Analyze resume <span>→</span></button>
+          <button class="secondary" type="submit" name="sample" value="yes">Try sample analysis</button>
+        </form>
+      </section>
+      <section class="panel results" aria-live="polite">
+        <div class="section-title"><span class="step">02</span><h2>Analysis report</h2></div>
+        {% if result %}
+          {% if save_error %}<p class="error" role="alert">{{ save_error }}</p>{% endif %}
+          {% include 'partials/analysis_result.html' %}
+        {% else %}
+          <div class="empty"><div class="empty-icon">◎</div><h3>Your report will appear here</h3><p>Upload a resume and add a job description, or try the sample analysis.</p></div>
+        {% endif %}
+      </section>
+    </div>
+    <footer>ResumeLens · Built for learning and career preparation</footer>
+  </main>
+</body>
+</html>

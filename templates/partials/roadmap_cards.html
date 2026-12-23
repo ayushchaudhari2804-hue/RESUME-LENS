@@ -1,0 +1,22 @@
+{% for r in roadmap_items %}
+  {% set p = r.progress %}
+  <article class="saved-roadmap-card">
+    <div class="saved-roadmap-info">
+      <h3><a href="{{ url_for('roadmaps.detail', roadmap_id=r.id) }}">{{ r.title }}</a></h3>
+      <p class="muted">{{ r.duration_weeks }} weeks · {{ r.hours_per_week }} h/week · {{ r.created_at.strftime('%d %b %Y') }}</p>
+      <div class="tags">{% for skill in r.skills[:5] %}<span class="tag">{{ skill }}</span>{% endfor %}{% if r.skills|length > 5 %}<span class="tag">+{{ r.skills|length - 5 }}</span>{% endif %}</div>
+    </div>
+    <div class="saved-roadmap-progress">
+      <strong>{{ p.percent }}%</strong>
+      <progress max="{{ p.total or 1 }}" value="{{ p.done }}" aria-label="{{ r.title }} progress"></progress>
+      <small>{{ p.done }} / {{ p.total }} milestones</small>
+    </div>
+    <div class="saved-roadmap-actions">
+      <a class="nav-link" href="{{ url_for('roadmaps.detail', roadmap_id=r.id) }}">View roadmap</a>
+      <form class="roadmap-delete" method="post" action="{{ url_for('roadmaps.delete', roadmap_id=r.id) }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <button type="submit" class="delete-button" aria-label="Delete roadmap {{ r.title }}">Delete</button>
+      </form>
+    </div>
+  </article>
+{% endfor %}

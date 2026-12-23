@@ -1,0 +1,28 @@
+{% extends 'tailor_base.html' %}
+{% block title %}Optimization history{% endblock %}
+{% block content %}
+<section class="intro tailor-intro"><div><h1>Optimization history</h1><p>Private keyword-match summaries. Original and tailored documents are not retained.</p></div><a class="primary-link" href="{{ url_for('tailor.index') }}">New tailoring →</a></section>
+{% if record %}
+  <section class="panel">
+    <div class="history-heading"><h2>{{ record.role|title if record.role else 'Resume optimization' }}</h2><a class="nav-link" href="{{ url_for('tailor.history') }}">All history</a></div>
+    <p class="muted">{{ record.source_format|upper }} · {{ 'AI-assisted' if record.mode=='ai' else 'Rule-based' }} · {{ record.updated_at.strftime('%d %b %Y %H:%M UTC') }}</p>
+    <div class="tailor-metrics"><article class="metric"><small>Original match</small><strong>{{ record.before_score ~ '%' if record.before_score is not none else '—' }}</strong></article><article class="metric"><small>Tailored match</small><strong>{{ record.after_score ~ '%' if record.after_score is not none else '—' }}</strong></article><article class="metric"><small>Edited blocks</small><strong>{{ record.edit_count }}</strong></article></div>
+    <h3>New matches</h3><div class="tags">{% for k in record.after_matched if k not in record.before_matched %}<span class="tag good">{{ k }}</span>{% else %}<span class="muted">None</span>{% endfor %}</div>
+    <h3>All target keywords</h3><div class="tags">{% for k in record.keywords %}<span class="tag {{ 'good' if k in record.after_matched else 'missing' }}">{{ k }}</span>{% else %}<span class="muted">None recognized</span>{% endfor %}</div>
+    <p class="field-hint">Green indicates a literal match in the last saved draft; amber indicates missing terms. These are not employer ATS scores.</p>
+    <form class="tailor-delete" method="post" action="{{ url_for('tailor.delete',record_id=record.id) }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="delete-button" type="submit">Delete summary</button></form>
+  </section>
+{% else %}
+<section class="panel history-panel">
+  {% if history.items %}
+  <div class="table-scroll" tabindex="0" aria-label="Optimization history">
+  <table class="history-table"><thead><tr><th>Target</th><th>Original</th><th>Tailored</th><th>Updated (UTC)</th><th>Actions</th></tr></thead><tbody>
+  {% for row in history.items %}
+    <tr><td><strong>{{ row.role|title if row.role else 'Resume optimization' }}</strong><br><small>{{ row.source_format|upper }} · {{ row.edit_count }} edits</small></td><td>{{ row.before_score ~ '%' if row.before_score is not none else '—' }}</td><td>{{ row.after_score ~ '%' if row.after_score is not none else '—' }}</td><td>{{ row.updated_at.strftime('%d %b %Y · %H:%M') }}</td><td><div class="row-actions"><a class="nav-link" href="{{ url_for('tailor.detail',record_id=row.id) }}">View details</a><form class="tailor-delete" method="post" action="{{ url_for('tailor.delete',record_id=row.id) }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button type="submit" class="delete-button">Delete</button></form></div></td></tr>
+  {% endfor %}
+  </tbody></table></div>
+  {% if history.pages>1 %}<nav class="pagination" aria-label="History pages">{% if history.has_prev %}<a class="nav-link" href="{{ url_for('tailor.history',page=history.prev_num) }}">Previous</a>{% endif %}<span>Page {{ history.page }} of {{ history.pages }}</span>{% if history.has_next %}<a class="nav-link" href="{{ url_for('tailor.history',page=history.next_num) }}">Next</a>{% endif %}</nav>{% endif %}
+  {% else %}<div class="empty"><h3>No optimizations yet</h3><p>Generate a tailored resume while signed in to save a private summary.</p><a class="primary-link" href="{{ url_for('tailor.index') }}">Tailor a resume</a></div>{% endif %}
+</section>
+{% endif %}
+{% endblock %}

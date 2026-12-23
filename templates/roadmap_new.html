@@ -1,0 +1,69 @@
+{% extends 'roadmap_base.html' %}
+{% block title %}Create roadmap{% endblock %}
+{% block content %}
+<section class="intro">
+  <p class="eyebrow">LEARNING WORKSPACE</p>
+  <h1>Build your skill roadmap</h1>
+  <p>Turn skill gaps into practical weekly study goals and projects.</p>
+</section>
+<form method="post" action="{{ url_for('roadmaps.new') }}" class="roadmap-config" id="roadmap-config">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  {% if error %}<p class="error panel config-error" role="alert">{{ error }}</p>{% endif %}
+  <section class="panel skill-panel">
+    <h2>Skills to learn</h2>
+    {% if source %}
+      <p class="muted">Preselected from your saved analysis: <strong>{{ source }}</strong>. Adjust the selection based on skills you actually need to develop.</p>
+    {% elif selected %}
+      <p class="muted">Skills from your analysis are preselected. You can add or remove them.</p>
+    {% else %}
+      <p class="muted">Choose the skills you want to develop, or <a href="{{ url_for('home') }}">analyze a resume</a> to find gaps automatically.</p>
+    {% endif %}
+    <div class="skill-toolbar">
+      <span id="selection-count" aria-live="polite">{{ selected|length }} selected</span>
+      <button class="secondary small-button" id="clear-skills" type="button" hidden>Clear selection</button>
+    </div>
+    <fieldset class="skill-fieldset">
+      <legend class="sr-only">Choose study skills</legend>
+      <div class="skill-options">
+      {% for skill in catalog %}
+        <label class="skill-option">
+          <input type="checkbox" name="skills" value="{{ skill }}" {% if skill in selected %}checked{% endif %}>
+          <span>{{ skill }}</span>
+        </label>
+      {% endfor %}
+      </div>
+    </fieldset>
+    <p class="field-hint">Only skills recognized by the current analyzer are available here. A missing keyword does not prove you lack the skill.</p>
+  </section>
+  <section class="panel preference-panel">
+    <h2>Your study preferences</h2>
+    <label for="title">Roadmap title (optional)</label>
+    <input id="title" name="title" type="text" maxlength="120" value="{{ title }}" placeholder="Backend developer preparation">
+    <label for="level">Experience level</label>
+    <select id="level" name="level" required>
+      {% for key, info in levels.items() %}
+        <option value="{{ key }}" {% if level == key %}selected{% endif %}>{{ info[0] }}</option>
+      {% endfor %}
+    </select>
+    <label for="hours">Hours you can study per week</label>
+    <input id="hours" name="hours" type="number" min="{{ min_hours }}" max="{{ max_hours }}" step="1" value="{{ hours }}" required>
+    <label for="weeks">Plan duration</label>
+    <select id="weeks" name="weeks" required>
+      {% for duration in durations %}
+        <option value="{{ duration }}" {% if duration == weeks %}selected{% endif %}>{{ duration }} weeks</option>
+      {% endfor %}
+    </select>
+    {% if ai_configured %}
+      <label class="consent ai-option"><input type="checkbox" name="ai" value="yes"> <span>Personalize with AI<small>Optionally sends selected skills, study preferences and milestone names to OpenAI. No resume, job text, account details or title are sent. API usage may cost money.</small></span></label>
+    {% else %}
+      <p class="mode-note"><strong>Rule-based plan</strong><br>Works without an AI API key. AI personalization is optional and not configured.</p>
+    {% endif %}
+    <button id="generate-roadmap" type="submit">Generate learning roadmap →</button>
+    {% if current_user.is_authenticated %}
+      <p class="field-hint">Your roadmap and progress will be saved to your private account.</p>
+    {% else %}
+      <p class="field-hint">Guest roadmaps are temporary. <a href="{{ url_for('accounts.login') }}">Log in</a> first to keep a saved plan.</p>
+    {% endif %}
+  </section>
+</form>
+{% endblock %}

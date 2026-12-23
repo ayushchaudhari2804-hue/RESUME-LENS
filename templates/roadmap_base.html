@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Skill roadmap{% endblock %} | ResumeLens</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='accounts.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='history.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='roadmap.css') }}">
+  <script defer src="{{ url_for('static', filename='roadmap.js') }}"></script>
+</head>
+<body>
+<header class="topbar">
+  <div class="brand"><span class="logo">R</span> ResumeLens</div>
+  <nav class="account-nav">
+    <a class="nav-link" href="{{ url_for('home') }}">Analyzer</a>
+    <a class="nav-link" href="{{ url_for('builder') }}">Resume Builder</a>
+    {% if current_user.is_authenticated %}
+      <a class="nav-link" href="{{ url_for('accounts.dashboard') }}">Dashboard</a>
+      <form method="post" action="{{ url_for('accounts.logout') }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <button class="logout-button" type="submit">Log out</button>
+      </form>
+    {% else %}
+      <a class="nav-link" href="{{ url_for('accounts.login') }}">Log in</a>
+    {% endif %}
+  </nav>
+</header>
+<main class="layout roadmap-layout">
+  {% for category, message in get_flashed_messages(with_categories=true) %}
+    <p class="notice {{ category }}" role="status">{{ message }}</p>
+  {% endfor %}
+  {% block content %}{% endblock %}
+  <footer>ResumeLens · Built for learning and career preparation</footer>
+</main>
+</body>
+</html>
